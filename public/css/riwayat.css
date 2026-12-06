@@ -1,0 +1,358 @@
+
+.history-section {
+    margin-top: 30px;
+}
+
+.history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.history-heading h2 {
+    color: #1b4332;
+    margin: 0 0 7px;
+}
+
+.history-heading p {
+    color: #777;
+    margin: 0;
+}
+
+.history-back,
+.history-detail {
+    display: inline-block;
+    padding: 10px 15px;
+    border-radius: 7px;
+    background: #2d6a4f;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.history-back:hover,
+.history-detail:hover {
+    background: #1b4332;
+}
+
+.history-table-wrapper {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    overflow-x: auto;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+}
+
+.history-table th {
+    background: #e8f5e9;
+    color: #1b4332;
+}
+
+.status-aktif,
+.status-riwayat {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.status-aktif {
+    background: #d8f3dc;
+    color: #1b7a3d;
+}
+
+.status-riwayat {
+    background: #eeeeee;
+    color: #666;
+}
+
+.history-empty {
+    text-align: center !important;
+    padding: 35px !important;
+    color: #888;
+}
+
+.history-pagination {
+    margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+    .history-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+.history-heading > div p {
+    margin-top: 7px;
+}
+
+.history-table td {
+    color: #555;
+}
+
+.history-table tbody tr:hover {
+    background: #f7fbf8;
+}
+
+
+/* TOMBOL AKTIFKAN */
+.history-activate {
+    background: #16834a;
+    color: white;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.history-activate:hover {
+    background: #116b3c;
+    transform: translateY(-1px);
+}
+
+/* NOTIFIKASI */
+.alert-success {
+    background: #e8f7ee;
+    color: #16834a;
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.alert-error {
+    background: #fdecec;
+    color: #c0392b;
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+
+/* ==============================
+   TOMBOL AKSI RIWAYAT
+============================== */
+
+.history-activate {
+    background: #16834a;
+    color: #ffffff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.history-activate:hover {
+    background: #116b3c;
+    transform: translateY(-1px);
+}
+
+/* PEMBUNGKUS TOMBOL */
+.history-action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* TULISAN SEDANG DIGUNAKAN */
+.history-current {
+    color: #16834a;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ==============================
+   NOTIFIKASI
+============================== */
+
+.alert-success {
+    background: #e8f7ee;
+    color: #16834a;
+    border: 1px solid #bce8cc;
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.alert-error {
+    background: #fdecec;
+    color: #c0392b;
+    border: 1px solid #f5c6c6;
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .history-action-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .history-activate {
+        width: 100%;
+    }
+}
+
+/* KELOMPOK TOMBOL AKSI */
+.history-action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* TOMBOL HAPUS */
+.history-delete {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.history-delete:hover {
+    background: #b52a37;
+    transform: translateY(-1px);
+}
+
+/* STATUS FILE AKTIF */
+.history-current {
+    color: #16834a;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* TOMBOL CETAK */
+.history-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.history-print {
+    display: inline-block;
+    background: #16834a;
+    color: white;
+    border: none;
+    text-decoration: none;
+    padding: 11px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.history-print:hover {
+    background: #116b3c;
+}
+
+/* PENGATURAN CETAK */
+@media print {
+
+    @page {
+        size: portrait;
+        margin: 12mm;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .sidebar,
+    .topbar,
+    .history-heading-actions,
+    .history-pagination,
+    .footer {
+        display: none !important;
+    }
+
+    .app-container,
+    .main-content,
+    .history-section,
+    .history-table-wrapper {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        overflow: visible !important;
+    }
+
+    .history-heading {
+        margin-bottom: 20px !important;
+    }
+
+    .history-heading h2 {
+        font-size: 20px;
+        color: black !important;
+    }
+
+    .history-heading p {
+        color: black !important;
+    }
+
+    .history-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 10px !important;
+    }
+
+    .history-table th,
+    .history-table td {
+        border: 1px solid #333 !important;
+        padding: 6px !important;
+        color: black !important;
+        background: white !important;
+    }
+
+    .history-table th {
+        font-weight: bold;
+        background: #eaeaea !important;
+    }
+
+    .history-table tr {
+        page-break-inside: avoid;
+    }
+}

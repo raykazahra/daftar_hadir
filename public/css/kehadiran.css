@@ -1,0 +1,232 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f5;
+    color: #26352c;
+}
+
+.container {
+    width: 94%;
+    max-width: 1400px;
+    margin: 35px auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.header h1 {
+    color: #176b3a;
+    font-size: 28px;
+    margin-bottom: 7px;
+}
+
+.header p,
+.content-header p {
+    color: #7a877e;
+    font-size: 14px;
+}
+
+.btn-kembali {
+    background: #176b3a;
+    color: white;
+    text-decoration: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.content {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+}
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 15px;
+}
+
+.content-header h2 {
+    font-size: 19px;
+    margin-bottom: 6px;
+}
+
+.search {
+    display: flex;
+    gap: 8px;
+}
+
+.search input {
+    width: 260px;
+    padding: 11px;
+    border: 1px solid #dce5de;
+    border-radius: 7px;
+    outline: none;
+}
+
+.search input:focus {
+    border-color: #25834a;
+}
+
+.search button {
+    border: none;
+    background: #176b3a;
+    color: white;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+thead {
+    background: #eaf4ed;
+}
+
+th {
+    color: #176b3a;
+    font-size: 13px;
+    text-align: left;
+    padding: 15px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid #edf0ed;
+    font-size: 13px;
+}
+
+tbody tr:hover {
+    background: #f8fbf8;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: #e5f5e9;
+    color: #176b3a;
+}
+
+.status.izin {
+    background: #fff2dc;
+    color: #a66a12;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: #929b94;
+}
+
+.pagination {
+    margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+    .header,
+    .content-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .search {
+        width: 100%;
+    }
+
+    .search input {
+        width: 100%;
+    }
+
+    .content {
+        padding: 15px;
+    }
+}
+
+
+/* IMPORT EXCEL */
+.import-box {
+    background: #ffffff;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #e5eee8;
+}
+
+.import-info h3 {
+    color: #176b45;
+    margin: 0 0 8px;
+}
+
+.import-info p {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.import-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.import-form input {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    flex: 1;
+}
+
+.import-form button {
+    background: #176b45;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.import-form button:hover {
+    background: #105536;
+}
+
+.error-message {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.success-message {
+    background: #e8f7ee;
+    color: #176b45;
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
