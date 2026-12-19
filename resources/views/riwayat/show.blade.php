@@ -126,8 +126,8 @@
 
                 <div class="history-heading-actions">
 
-                    <a href="{{ route('riwayat.rekap.excel', $batch->id) }}"
-                       class="history-button">
+                  <a href="{{ secure_url(route('riwayat.rekap.excel', $batch->id, false)) }}"
+                    class="history-button">
                         📊 Rekap Excel
                     </a>
 
