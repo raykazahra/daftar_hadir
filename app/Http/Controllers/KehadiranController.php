@@ -10,33 +10,37 @@ class KehadiranController extends Controller
 {
     public function index(Request $request)
     {
-        // Mengambil file Excel yang sedang aktif
+        // Mengambil batch Excel aktif milik pengguna.
         $batch = ImportBatch::where('user_id', auth()->id())
             ->where('status', 'aktif')
             ->latest()
             ->first();
 
-        // Mengambil nama kolom Excel
+        // Mengambil struktur kolom dari hasil import.
         $kolom = $batch?->kolom_json ?? [];
 
-        // Mengambil data Excel
-        $kehadirans = Kehadiran::where('user_id', auth()->id())
-            ->where('import_batch_id', $batch?->id ?? 0)
+        if (!is_array($kolom)) {
+            $kolom = [];
+        }
 
-            // Pencarian seluruh kolom Excel
-            ->when($request->filled('cari'), function ($query) use ($request) {
-                $cari = '%' . $request->cari . '%';
+        // Kata pencarian.
+        $cari = trim($request->input('cari', ''));
 
-                $query->whereRaw(
-                    "EXISTS (
-                        SELECT 1
-                        FROM json_each(kehadirans.data_json)
-                        WHERE CAST(json_each.value AS TEXT) LIKE ?
-                    )",
-                    [$cari]
-                );
-            })
+        // Mengambil data hanya dari batch aktif.
+        $query = Kehadiran::query()
+            ->where('user_id', auth()->id())
+            ->where('import_batch_id', $batch?->id ?? 0);
 
+        // Pencarian seluruh isi JSON tanpa nama kolom khusus.
+        if ($cari !== '') {
+            $query->whereRaw(
+                'CAST(data_json AS TEXT) LIKE ? COLLATE NOCASE',
+                ['%' . $cari . '%']
+            );
+        }
+
+        // Urutan dan pagination.
+        $kehadirans = $query
             ->orderBy('nomor', 'asc')
             ->paginate(10)
             ->withQueryString();
@@ -44,7 +48,8 @@ class KehadiranController extends Controller
         return view('kehadiran.index', compact(
             'kehadirans',
             'batch',
-            'kolom'
+            'kolom',
+            'cari'
         ));
     }
 }

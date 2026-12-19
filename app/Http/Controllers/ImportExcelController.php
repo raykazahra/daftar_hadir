@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ImportBatch;
 use App\Imports\KehadiranImport;
@@ -15,55 +16,57 @@ class ImportExcelController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'file' => 'required|mimes:xlsx,xls|max:5120',
+            'file' => 'required|mimes:xlsx,xls|max:51200',
         ]);
 
         try {
-
             DB::transaction(function () use ($request) {
 
                 $userId = Auth::id();
 
-                // Mengubah import aktif sebelumnya menjadi riwayat
-                ImportBatch::where('user_id', $userId)
-                    ->where('status', 'aktif')
-                    ->update([
-                        'status' => 'riwayat',
-                    ]);
-
-                // Membuat batch import baru
+                // Membuat batch baru.
                 $batch = ImportBatch::create([
                     'user_id' => $userId,
                     'nama_file' => $request->file('file')
                         ->getClientOriginalName(),
                     'jumlah_data' => 0,
-                    'status' => 'aktif',
+                    'status' => 'riwayat',
                     'kolom_json' => null,
                 ]);
 
-                // Membaca seluruh kolom Excel secara dinamis
+                // Membaca seluruh data Excel.
                 Excel::import(
                     new KehadiranImport($batch),
                     $request->file('file')
                 );
 
-                // Menghitung data yang berhasil disimpan
-                $jumlahData = $batch->kehadirans()->count();
-
-                // Memastikan data dan struktur kolom berhasil dibaca
+                // Memperbarui informasi batch.
                 $batch->refresh();
 
-                if ($jumlahData === 0 || empty($batch->kolom_json)) {
+                $jumlahData = $batch->kehadirans()->count();
+
+                if (
+                    $jumlahData === 0 ||
+                    empty($batch->kolom_json)
+                ) {
                     throw new \RuntimeException(
-                        'Tidak ada data atau kolom Excel yang berhasil dibaca.'
+                        'Tidak ada data Excel yang berhasil dibaca.'
                     );
                 }
 
-                // Menyimpan jumlah data import
+                // Menyimpan jumlah data dan mengaktifkan batch baru.
                 $batch->update([
                     'jumlah_data' => $jumlahData,
+                    'status' => 'aktif',
                 ]);
 
+                // Mengubah batch aktif sebelumnya menjadi riwayat.
+                ImportBatch::where('user_id', $userId)
+                    ->where('status', 'aktif')
+                    ->where('id', '!=', $batch->id)
+                    ->update([
+                        'status' => 'riwayat',
+                    ]);
             });
 
             return redirect()
@@ -72,10 +75,17 @@ class ImportExcelController extends Controller
 
         } catch (Throwable $e) {
 
+            Log::error('Import Excel gagal', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
+
             return redirect()
                 ->route('kehadiran.index')
-                ->with('error', 'Import gagal: ' . $e->getMessage());
-
+                ->with(
+                    'error',
+                    'Import gagal. Periksa format dan isi file Excel, kemudian coba kembali.'
+                );
         }
     }
 }
