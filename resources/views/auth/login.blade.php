@@ -6,7 +6,7 @@
 
     <title>Login - Data Excel</title>
 
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+   <link rel="stylesheet" href="{{ asset('css/login.css') }}?v={{ filemtime(public_path('css/login.css')) }}">
 </head>
 <body>
 
