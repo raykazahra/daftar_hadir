@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riwayat Import - Daftar Hadir Pegawai</title>
+    <title>Riwayat Import - Data Excel</title>
 
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/riwayat.css') }}">
@@ -15,9 +15,9 @@
 
     <aside class="sidebar">
         <div class="brand">
-            <div class="brand-icon">DH</div>
+            <div class="brand-icon">DE</div>
             <div>
-                <h2>DAFTAR HADIR</h2>
+                <h2>Data Excel</h2>
                 <span>Sistem Informasi Pegawai</span>
             </div>
         </div>

@@ -253,13 +253,6 @@
             {{ $batch->nama_file }}
             <br>
 
-            <strong>Total Data:</strong>
-            {{ $dataCetak->count() }} baris
-            <br>
-
-            <strong>Total Kolom Dicetak:</strong>
-            {{ count($kolom) }} kolom
-            <br>
 
             <strong>Tanggal Cetak:</strong>
             {{ now()->format('d-m-Y H:i') }}

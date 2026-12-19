@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Daftar Hadir Pegawai</title>
+    <title>Dashboard - Data Excel</title>
 
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}">
 </head>
@@ -16,11 +16,11 @@
     <aside class="sidebar">
 
         <div class="brand">
-            <div class="brand-icon">DH</div>
+            <div class="brand-icon">DE</div>
 
             <div>
-                <h2>Daftar Hadir</h2>
-                <span>Pegawai</span>
+                <h2>Data Excel</h2>
+                <span>Admin</span>
             </div>
         </div>
 
@@ -83,7 +83,7 @@
             <div>
                 <h1>Selamat Datang!</h1>
                 <p>
-                    Kelola dan pantau data kehadiran pegawai melalui dashboard ini.
+                    Kelola dan pantau data excel melalui dashboard ini.
                 </p>
             </div>
         </section>
@@ -279,7 +279,7 @@
 
         {{-- FOOTER --}}
         <footer class="footer">
-            <p>© {{ date('Y') }} Daftar Hadir Pegawai</p>
+            <p>© {{ date('Y') }} Data Excel</p>
         </footer>
 
     </main>

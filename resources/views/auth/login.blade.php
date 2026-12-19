@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Login - Daftar Hadir Pegawai</title>
+    <title>Login - Data Excel</title>
 
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
 </head>
@@ -15,8 +15,8 @@
         <div class="login-card">
 
             <div class="login-header">
-                <h1>Daftar Hadir</h1>
-                <p>Sistem Informasi Kehadiran Pegawai</p>
+                <h1>Data Ecel</h1>
+                <p>Sistem Informasi Data Excel</p>
             </div>
 
             {{-- PESAN REGISTRASI BERHASIL --}}

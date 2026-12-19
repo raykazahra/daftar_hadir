@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Data Kategori - Daftar Hadir Pegawai</title>
+    <title>Data Kategori - Data Excel</title>
 
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}">
 </head>
@@ -17,11 +17,11 @@
     <aside class="sidebar">
 
         <div class="brand">
-            <div class="brand-icon">DH</div>
+            <div class="brand-icon">DE</div>
 
             <div>
-                <h2>Daftar Hadir</h2>
-                <span>Pegawai</span>
+                <h2>Data Excel</h2>
+                <span>Admin</span>
             </div>
         </div>
 
@@ -77,7 +77,7 @@
     <main class="main-content">
 
         <header class="topbar">
-            <h2>Data Pegawai</h2>
+            <h2>Data Excel</h2>
             <span>{{ auth()->user()->name }}</span>
         </header>
 
@@ -85,7 +85,7 @@
         <section class="welcome-section">
 
             <div>
-                <h1>Data Pegawai</h1>
+                <h1>Data Excel</h1>
 
                 <p>
                     Menampilkan data berdasarkan kategori
@@ -125,13 +125,13 @@
 
         </section>
 
-        {{-- TABEL DATA PEGAWAI --}}
+        {{-- TABEL DATA EXCEL --}}
         <section class="data-section">
 
             <div class="section-heading">
 
                 <div>
-                    <h2>Daftar Data Pegawai</h2>
+                    <h2>Daftar Data Excel</h2>
 
                     <p>
                         Seluruh data dengan kategori
@@ -183,7 +183,7 @@
                                     {{-- NOMOR URUT SISTEM --}}
                                     <td>{{ $loop->iteration }}</td>
 
-                                    {{-- DATA PEGAWAI --}}
+                                    {{-- DATA EXCEL --}}
                                     @foreach($kolom as $namaKolomTabel)
 
                                         @if(
@@ -221,7 +221,7 @@
             @else
 
                 <div class="empty-data">
-                    Tidak ada data pegawai yang ditemukan.
+                    Tidak ada data excel yang ditemukan.
                 </div>
 
             @endif
@@ -230,7 +230,7 @@
 
         {{-- FOOTER --}}
         <footer class="footer">
-            <p>© {{ date('Y') }} Daftar Hadir Pegawai</p>
+            <p>© {{ date('Y') }} Data Excel</p>
         </footer>
 
     </main>

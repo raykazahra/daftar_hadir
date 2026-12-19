@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - Daftar Hadir</title>
+    <title>Register - Data Excel</title>
     <link rel="stylesheet" href="{{ asset('css/register.css') }}">
 </head>
 <body>
@@ -13,7 +13,7 @@
         <div class="register-card">
 
             <h1>Buat Akun</h1>
-            <p class="subtitle">Daftar untuk mengakses data kehadiran</p>
+            <p class="subtitle">Daftar untuk mengakses data excel</p>
 
             @if ($errors->any())
                 <div class="error-message">
