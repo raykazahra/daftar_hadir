@@ -4,27 +4,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Riwayat Import - Data Excel</title>
 
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/riwayat.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/riwayat.css') }}?v={{ filemtime(public_path('css/riwayat.css')) }}">
+
+    <style>
+        /* =====================================
+           HEADER JUDUL DAN PROFIL
+        ===================================== */
+
+        .main-content > .topbar {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 20px;
+            width: 100%;
+            padding: 20px 24px !important;
+            margin-bottom: 28px;
+            background: #fff !important;
+            border: 1px solid #e3ebe5 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 3px 12px rgba(23,77,53,.05) !important;
+        }
+
+        .topbar-heading h1 {
+            margin: 0 0 5px;
+            color: #174d35;
+            font-size: 27px;
+        }
+
+        .topbar-heading p {
+            margin: 0;
+            color: #7a877e;
+            font-size: 14px;
+        }
+
+        .main-content > .topbar .topbar-profile {
+            display: flex !important;
+            align-items: center;
+            gap: 12px;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .topbar-profile .profile-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #e0f3e5;
+            color: #176b3a;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .profile-details strong {
+            display: block;
+            color: #26352c;
+            font-size: 14px;
+        }
+
+        .profile-details span {
+            display: block;
+            margin-top: 3px;
+            color: #879188;
+            font-size: 12px;
+        }
+
+        /* =====================================
+           RESPONSIVE HEADER
+        ===================================== */
+
+        @media (max-width: 768px) {
+            .main-content > .topbar {
+                align-items: flex-start !important;
+                flex-direction: column;
+                padding: 18px !important;
+            }
+
+            .main-content > .topbar .topbar-profile {
+                width: 100%;
+                padding-top: 14px !important;
+                border-top: 1px solid #edf1ed !important;
+            }
+        }
+    </style>
 </head>
-<body>
+
+<body class="history-page">
 
 <div class="app-container">
 
+    {{-- SIDEBAR --}}
     <aside class="sidebar">
+
         <div class="brand">
             <div class="brand-icon">DE</div>
+
             <div>
                 <h2>Data Excel</h2>
-                <span>Sistem Informasi Pegawai</span>
+                <span>Sistem Informasi Data Excel</span>
             </div>
         </div>
 
         <div class="menu-label">MENU UTAMA</div>
 
         <nav class="sidebar-menu">
+
             <a href="{{ route('dashboard') }}" class="menu-item">
                 <span class="menu-icon">▦</span>
                 <span>Dashboard</span>
@@ -40,11 +134,12 @@
                 <span>Riwayat Import</span>
             </a>
 
-
         </nav>
 
         <div class="sidebar-bottom">
+
             <div class="sidebar-user">
+
                 <div class="user-avatar">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
@@ -53,67 +148,85 @@
                     <strong>{{ auth()->user()->name }}</strong>
                     <span>{{ auth()->user()->email }}</span>
                 </div>
+
             </div>
 
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
+
                 <button type="submit" class="logout-button">
                     <span>↪</span> Keluar dari akun
                 </button>
             </form>
+
         </div>
+
     </aside>
 
+    {{-- KONTEN UTAMA --}}
     <main class="main-content">
 
+        {{-- HEADER DALAM SATU KOTAK --}}
         <header class="topbar">
-            <div>
+
+            <div class="topbar-heading">
                 <h1>Riwayat Import</h1>
                 <p>Daftar file Excel yang pernah kamu impor</p>
             </div>
 
             <div class="topbar-profile">
+
                 <div class="profile-avatar">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
-                <div>
+
+                <div class="profile-details">
                     <strong>{{ auth()->user()->name }}</strong>
                     <span>Pengguna</span>
                 </div>
+
             </div>
+
         </header>
 
+        {{-- RIWAYAT IMPORT --}}
         <section class="history-section">
 
             <div class="history-heading">
+
                 <div>
                     <h2>Riwayat Import Excel</h2>
-                    <p>Aktifkan atau hapus file Excel yang pernah kamu impor.</p>
+                    <p>Kelola file Excel yang pernah kamu impor.</p>
                 </div>
 
                 <a href="{{ route('kehadiran.index') }}" class="history-back">
                     ← Kembali ke Data Excel
                 </a>
+
             </div>
 
+            {{-- PESAN SUKSES --}}
             @if (session('success'))
                 <div class="alert-success">
                     {{ session('success') }}
                 </div>
             @endif
 
+            {{-- PESAN ERROR --}}
             @if (session('error'))
                 <div class="alert-error">
                     {{ session('error') }}
                 </div>
             @endif
 
+            {{-- TABEL RIWAYAT --}}
             <div class="history-table-wrapper">
 
                 <table class="history-table">
+
                     <thead>
                         <tr>
-                            <th>No</th>
+                            <th class="history-number">No</th>
                             <th>Nama File</th>
                             <th>Jumlah Data</th>
                             <th>Tanggal Import</th>
@@ -123,25 +236,48 @@
                     </thead>
 
                     <tbody>
+
                         @forelse ($riwayats as $riwayat)
+
                             <tr>
-                                <td>{{ $riwayats->firstItem() + $loop->index }}</td>
 
-                                <td>{{ $riwayat->nama_file }}</td>
+                                <td class="history-number">
+                                    {{ $riwayats->firstItem() + $loop->index }}
+                                </td>
 
-                                <td>{{ $riwayat->jumlah_data }} data</td>
-
-                                <td>{{ $riwayat->created_at->format('d-m-Y H:i') }}</td>
-
-                                <td>
-                                    @if ($riwayat->status === 'aktif')
-                                        <span class="status-aktif">Aktif</span>
-                                    @else
-                                        <span class="status-riwayat">Riwayat</span>
-                                    @endif
+                                <td class="history-filename">
+                                    <span>{{ $riwayat->nama_file }}</span>
                                 </td>
 
                                 <td>
+                                    {{ number_format($riwayat->jumlah_data) }} data
+                                </td>
+
+                                <td class="history-date">
+                                    {{ $riwayat->created_at->format('d-m-Y H:i') }}
+                                </td>
+
+                                <td>
+
+                                    @if ($riwayat->status === 'aktif')
+
+                                        <span class="status-aktif">
+                                            <span class="status-dot"></span>
+                                            Aktif
+                                        </span>
+
+                                    @else
+
+                                        <span class="status-riwayat">
+                                            Riwayat
+                                        </span>
+
+                                    @endif
+
+                                </td>
+
+                                <td>
+
                                     <div class="history-action-group">
 
                                         <a href="{{ route('riwayat.show', $riwayat->id) }}"
@@ -154,56 +290,83 @@
                                             <form action="{{ route('riwayat.activate', $riwayat->id) }}"
                                                   method="POST"
                                                   onsubmit="return confirm('Aktifkan file Excel ini? Data Dashboard dan Data Excel akan beralih ke file ini.');">
+
                                                 @csrf
 
                                                 <button type="submit" class="history-activate">
                                                     Aktifkan
                                                 </button>
+
                                             </form>
 
                                             <form action="{{ route('riwayat.destroy', $riwayat->id) }}"
                                                   method="POST"
                                                   onsubmit="return confirm('Yakin ingin menghapus riwayat import ini beserta seluruh datanya? Data yang dihapus tidak bisa dikembalikan.');">
+
                                                 @csrf
                                                 @method('DELETE')
 
                                                 <button type="submit" class="history-delete">
                                                     Hapus
                                                 </button>
+
                                             </form>
 
                                         @else
 
                                             <span class="history-current">
+                                                <span class="current-dot"></span>
                                                 Sedang digunakan
                                             </span>
 
                                         @endif
 
                                     </div>
+
                                 </td>
+
                             </tr>
 
                         @empty
+
                             <tr>
                                 <td colspan="6" class="history-empty">
-                                    Belum ada file Excel yang diimpor.
+
+                                    <div class="empty-history">
+                                        <span class="empty-icon">▤</span>
+
+                                        <strong>Belum ada riwayat import</strong>
+
+                                        <p>
+                                            File Excel yang kamu impor akan muncul di sini.
+                                        </p>
+                                    </div>
+
                                 </td>
                             </tr>
+
                         @endforelse
+
                     </tbody>
+
                 </table>
 
-                <div class="history-pagination">
-                    {{ $riwayats->links() }}
-                </div>
+                {{-- PAGINATION --}}
+                @if ($riwayats->hasPages())
+
+                    <div class="history-pagination">
+                        {{ $riwayats->links() }}
+                    </div>
+
+                @endif
 
             </div>
 
         </section>
 
+        {{-- FOOTER --}}
         <footer class="footer">
-            © {{ date('Y') }} Sistem Informasi Kehadiran Pegawai
+            © {{ date('Y') }} Data Excel. Semua hak dilindungi.
         </footer>
 
     </main>

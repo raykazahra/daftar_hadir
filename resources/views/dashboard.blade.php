@@ -7,7 +7,161 @@
     <title>Dashboard - Data Excel</title>
 
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}">
+
+    <style>
+        /* HEADER DASHBOARD */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            background: #ffffff;
+            border: 1px solid #e3ebe5;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(30, 65, 43, .04);
+        }
+
+        .topbar h2 {
+            margin: 0;
+            color: #174d35;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .topbar-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 160px;
+            padding: 9px 13px;
+            background: #f5faf6;
+            border: 1px solid #e3eee5;
+            border-radius: 11px;
+        }
+
+        .topbar-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #d9f1df;
+            color: #17613d;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .topbar-profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .topbar-profile-info strong {
+            color: #294b36;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .topbar-profile-info span {
+            color: #89958d;
+            font-size: 11px;
+        }
+
+        /* KOTAK STATISTIK */
+        .stat-card:nth-child(1) {
+            background: #edf7ef;
+            border-color: #d8eadb;
+        }
+
+        .stat-card:nth-child(2) {
+            background: #edf5f8;
+            border-color: #d8e8ed;
+        }
+
+        .stat-card:nth-child(3) {
+            background: #f2f3e9;
+            border-color: #e5e8d5;
+        }
+
+        .stat-card p {
+            color: #65766a;
+        }
+
+        .stat-card h3 {
+            color: #20583b;
+        }
+
+        /* KOTAK RINGKASAN KATEGORI */
+        .summary-card {
+            background: #f0f7f1;
+            border: 1px solid #dceade;
+            border-radius: 13px;
+            transition: .2s ease;
+        }
+
+        .summary-card:nth-child(4n + 2) {
+            background: #edf5f7;
+            border-color: #d9e8eb;
+        }
+
+        .summary-card:nth-child(4n + 3) {
+            background: #f3f5e9;
+            border-color: #e5e8d5;
+        }
+
+        .summary-card:nth-child(4n + 4) {
+            background: #eef2f8;
+            border-color: #dce4ef;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            filter: brightness(.98);
+            box-shadow: 0 8px 20px rgba(30, 65, 43, .09);
+        }
+
+        .summary-card-content h3 {
+            color: #214d36;
+        }
+
+        .summary-card-content p {
+            color: #28764a;
+        }
+
+        .summary-card-link {
+            border-top-color: rgba(50, 100, 65, .13);
+            color: #216b43;
+        }
+
+        /* FILE AKTIF */
+        .dashboard-heading p {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 15px;
+            }
+
+            .topbar-profile {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <div class="app-container">
@@ -73,9 +227,26 @@
     {{-- MAIN CONTENT --}}
     <main class="main-content">
 
+        {{-- HEADER --}}
         <header class="topbar">
-            <h2>Dashboard</h2>
-            <span>{{ auth()->user()->name }}</span>
+
+            <div>
+                <h2>Dashboard</h2>
+            </div>
+
+            <div class="topbar-profile">
+
+                <div class="topbar-avatar">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                </div>
+
+                <div class="topbar-profile-info">
+                    <strong>{{ auth()->user()->name }}</strong>
+                    <span>Pengguna</span>
+                </div>
+
+            </div>
+
         </header>
 
         {{-- WELCOME --}}
@@ -83,7 +254,7 @@
             <div>
                 <h1>Selamat Datang!</h1>
                 <p>
-                    Kelola dan pantau data excel melalui dashboard ini.
+                    Kelola dan pantau data Excel melalui dashboard ini.
                 </p>
             </div>
         </section>
@@ -111,21 +282,21 @@
             <div class="stat-card">
                 <div class="stat-info">
                     <p>Total Data</p>
-                    <h3>{{ $totalData }}</h3>
+                    <h3>{{ number_format($totalData) }}</h3>
                 </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-info">
                     <p>Total Kolom</p>
-                    <h3>{{ $totalKolom }}</h3>
+                    <h3>{{ number_format($totalKolom) }}</h3>
                 </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-info">
                     <p>Total Import</p>
-                    <h3>{{ $totalBatch }}</h3>
+                    <h3>{{ number_format($totalBatch) }}</h3>
                 </div>
             </div>
 
@@ -149,7 +320,6 @@
                     $ringkasanTampil = collect($ringkasan)->filter(function ($item) {
                         $namaKolom = mb_strtolower(trim($item['kolom']));
 
-                        // Hilangkan kolom khusus nomor urut.
                         return !preg_match(
                             '/^(no|no\.|nomor|no urut|nomor urut|nomor data)$/u',
                             $namaKolom
@@ -279,7 +449,7 @@
 
         {{-- FOOTER --}}
         <footer class="footer">
-            <p>© {{ date('Y') }} Data Excel</p>
+            <p>© {{ date('Y') }} Data Excel. Semua hak dilindungi.</p>
         </footer>
 
     </main>

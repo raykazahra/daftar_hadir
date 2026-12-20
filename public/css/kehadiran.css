@@ -187,7 +187,7 @@ body {
 }
 
 .table-wrapper thead {
-    background: #eaf4ed;
+    background: #174d35;
 }
 
 .table-wrapper th,
@@ -195,30 +195,34 @@ body {
     border: 1px solid #d5e2d8;
 }
 
+/* JUDUL KOLOM - HIJAU TUA */
 .table-wrapper th {
     padding: 14px 12px;
-    background: #eaf4ed;
-    color: #176b3a;
-    font-size: 13px;
+    background: #174d35;
+    color: #ffffff;
     font-weight: 700;
     text-align: left;
     white-space: nowrap;
 }
 
+/* ISI TABEL */
 .table-wrapper td {
     padding: 13px 12px;
-    color: #45534a;
+    background: #ffffff;
+    color: #34483b;
     font-size: 13px;
     line-height: 1.5;
     vertical-align: middle;
 }
 
-.table-wrapper tbody tr:nth-child(even) {
-    background: #f7faf8;
+/* WARNA BARIS SELANG-SELING */
+.table-wrapper tbody tr:nth-child(even) td {
+    background: #f6faf7;
 }
 
-.table-wrapper tbody tr:hover {
-    background: #edf7ef;
+/* EFEK HOVER */
+.table-wrapper tbody tr:hover td {
+    background: #eaf5ed;
 }
 
 /* DATA KOSONG */
@@ -380,4 +384,30 @@ body {
         min-width: 105px;
         padding: 9px 12px !important;
     }
+}
+
+/* PAKSA WARNA JUDUL KOLOM TABEL IMPORT */
+.table-wrapper table thead,
+.table-wrapper table thead tr,
+.table-wrapper table thead th {
+    background-color: #174d35 !important;
+}
+
+.table-wrapper table thead th {
+    color: #ffffff !important;
+    border: 1px solid #32694e !important;
+    font-weight: 700 !important;
+}
+
+/* ISI TABEL */
+.table-wrapper table tbody td {
+    color: #34483b !important;
+}
+
+.table-wrapper table tbody tr:nth-child(even) td {
+    background-color: #f6faf7 !important;
+}
+
+.table-wrapper table tbody tr:hover td {
+    background-color: #eaf5ed !important;
 }
