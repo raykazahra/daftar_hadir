@@ -15,7 +15,7 @@
         <div class="login-card">
 
             <div class="login-header">
-                <h1>Data Ecel</h1>
+                <h1>Data Excel</h1>
                 <p>Sistem Informasi Data Excel</p>
             </div>
 

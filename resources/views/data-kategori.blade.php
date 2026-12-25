@@ -8,7 +8,58 @@
     <title>Data Kategori - Data Excel</title>
 
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}">
+
+    <style>
+        .category-file-info {
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            background: #f0f7f1;
+            border: 1px solid #dceade;
+            border-radius: 13px;
+        }
+
+        .category-file-info p {
+            margin-bottom: 5px;
+            color: #718078;
+            font-size: 13px;
+        }
+
+        .category-file-info h3 {
+            color: #20583b;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .category-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .category-heading h2 {
+            color: #214d36;
+            font-size: 20px;
+        }
+
+        .category-back {
+            color: #216b43;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .category-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <div class="app-container">
@@ -49,7 +100,6 @@
         <div class="sidebar-bottom">
 
             <div class="sidebar-user">
-
                 <div class="user-avatar">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
@@ -58,7 +108,6 @@
                     <strong>{{ auth()->user()->name }}</strong>
                     <span>Administrator</span>
                 </div>
-
             </div>
 
             <form action="{{ route('logout') }}" method="POST">
@@ -95,7 +144,16 @@
 
         </section>
 
-        {{-- INFORMASI --}}
+        {{-- INFORMASI FILE --}}
+        <section class="category-file-info">
+
+            <p>Nama File Excel</p>
+
+            <h3>{{ $batch->nama_file }}</h3>
+
+        </section>
+
+        {{-- STATISTIK --}}
         <section class="stat-grid">
 
             <div class="stat-card">
@@ -119,16 +177,16 @@
             <div class="stat-card">
                 <div>
                     <p>Total Data</p>
-                    <h2>{{ $dataPegawai->count() }}</h2>
+                    <h2>{{ number_format($dataPegawai->count()) }}</h2>
                 </div>
             </div>
 
         </section>
 
-        {{-- TABEL DATA EXCEL --}}
+        {{-- TABEL DATA --}}
         <section class="data-section">
 
-            <div class="section-heading">
+            <div class="category-heading">
 
                 <div>
                     <h2>Daftar Data Excel</h2>
@@ -141,9 +199,10 @@
 
                 <a
                     href="{{ route('dashboard.kategori', [
+                        'batch_id' => $batch->id,
                         'kolom' => $namaKolom
                     ]) }}"
-                    class="view-all"
+                    class="category-back"
                 >
                     ← Kembali ke Kategori
                 </a>
@@ -163,8 +222,10 @@
                                 @foreach($kolom as $namaKolomTabel)
 
                                     @if(
-                                        strtolower(trim($namaKolomTabel)) !== 'no'
-                                        && strtolower(trim($namaKolomTabel)) !== 'nomor'
+                                        !preg_match(
+                                            '/^(no|no\.|nomor|no urut|nomor urut|nomor data)$/iu',
+                                            trim($namaKolomTabel)
+                                        )
                                     )
                                         <th>{{ $namaKolomTabel }}</th>
                                     @endif
@@ -180,15 +241,15 @@
 
                                 <tr>
 
-                                    {{-- NOMOR URUT SISTEM --}}
                                     <td>{{ $loop->iteration }}</td>
 
-                                    {{-- DATA EXCEL --}}
                                     @foreach($kolom as $namaKolomTabel)
 
                                         @if(
-                                            strtolower(trim($namaKolomTabel)) !== 'no'
-                                            && strtolower(trim($namaKolomTabel)) !== 'nomor'
+                                            !preg_match(
+                                                '/^(no|no\.|nomor|no urut|nomor urut|nomor data)$/iu',
+                                                trim($namaKolomTabel)
+                                            )
                                         )
 
                                             @php
@@ -221,7 +282,7 @@
             @else
 
                 <div class="empty-data">
-                    Tidak ada data excel yang ditemukan.
+                    Tidak ada data Excel yang ditemukan.
                 </div>
 
             @endif
@@ -230,7 +291,7 @@
 
         {{-- FOOTER --}}
         <footer class="footer">
-            <p>© {{ date('Y') }} Data Excel</p>
+            <p>© {{ date('Y') }} Data Excel. Semua hak dilindungi.</p>
         </footer>
 
     </main>

@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function () {
 
         $userId = auth()->id();
 
+        // FILE AKTIF
         $batch = ImportBatch::where('user_id', $userId)
             ->where('status', 'aktif')
             ->latest()
@@ -47,6 +48,7 @@ Route::middleware('auth')->group(function () {
             $kolom = [];
         }
 
+        // DATA FILE AKTIF
         $dataSemua = $batch
             ? Kehadiran::where('user_id', $userId)
                 ->where('import_batch_id', $batch->id)
@@ -54,61 +56,98 @@ Route::middleware('auth')->group(function () {
                 ->get()
             : collect();
 
-        // STATISTIK
         $totalData = $dataSemua->count();
+
         $totalKolom = count($kolom);
 
         $totalBatch = ImportBatch::where('user_id', $userId)
             ->count();
 
-        // DATA TERBARU
         $dataTerbaru = $dataSemua
             ->sortByDesc('id')
             ->take(5)
             ->values();
 
-        // RINGKASAN SEMUA KOLOM
-        $ringkasan = [];
+        // RINGKASAN SEMUA FILE
+        $semuaBatch = ImportBatch::where('user_id', $userId)
+            ->with('kehadirans')
+            ->latest()
+            ->get();
 
-        foreach ($kolom as $namaKolom) {
+        $ringkasanPerFile = [];
 
-            $jumlahTerisi = 0;
-            $kelompok = [];
+        foreach ($semuaBatch as $batchFile) {
 
-            foreach ($dataSemua as $baris) {
+            $kolomFile = $batchFile->kolom_json ?? [];
 
-                $dataExcel = $baris->data_json;
-
-                if (!is_array($dataExcel)) {
-                    continue;
-                }
-
-                $nilai = $dataExcel[$namaKolom] ?? null;
-
-                if (is_array($nilai) || is_object($nilai)) {
-                    $nilai = json_encode(
-                        $nilai,
-                        JSON_UNESCAPED_UNICODE
-                    );
-                }
-
-                $nilai = trim((string) ($nilai ?? ''));
-
-                if ($nilai === '') {
-                    continue;
-                }
-
-                $jumlahTerisi++;
-
-                $kelompok[$nilai] = ($kelompok[$nilai] ?? 0) + 1;
+            if (!is_array($kolomFile) || empty($kolomFile)) {
+                continue;
             }
 
-            arsort($kelompok);
+            $dataFile = $batchFile->kehadirans;
 
-            $ringkasan[] = [
-                'kolom' => $namaKolom,
-                'total_data' => $jumlahTerisi,
-                'total_kategori' => count($kelompok),
+            if ($dataFile->isEmpty()) {
+                continue;
+            }
+
+            $ringkasanKolom = [];
+
+            foreach ($kolomFile as $namaKolom) {
+
+                $namaKolomBersih = mb_strtolower(trim($namaKolom));
+
+                if (preg_match(
+                    '/^(no|no\.|nomor|no urut|nomor urut|nomor data)$/u',
+                    $namaKolomBersih
+                )) {
+                    continue;
+                }
+
+                $jumlahTerisi = 0;
+                $kelompok = [];
+
+                foreach ($dataFile as $baris) {
+
+                    $dataExcel = $baris->data_json;
+
+                    if (!is_array($dataExcel)) {
+                        continue;
+                    }
+
+                    $nilai = $dataExcel[$namaKolom] ?? null;
+
+                    if (is_array($nilai) || is_object($nilai)) {
+                        $nilai = json_encode(
+                            $nilai,
+                            JSON_UNESCAPED_UNICODE
+                        );
+                    }
+
+                    $nilai = trim((string) ($nilai ?? ''));
+
+                    if ($nilai === '') {
+                        continue;
+                    }
+
+                    $jumlahTerisi++;
+
+                    $kelompok[$nilai] = ($kelompok[$nilai] ?? 0) + 1;
+                }
+
+                arsort($kelompok);
+
+                $ringkasanKolom[] = [
+                    'kolom' => $namaKolom,
+                    'total_data' => $jumlahTerisi,
+                    'total_kategori' => count($kelompok),
+                ];
+            }
+
+            $ringkasanPerFile[] = [
+                'batch' => $batchFile,
+                'total_data' => $dataFile->count(),
+                'total_kolom' => count($kolomFile),
+                'ringkasan' => $ringkasanKolom,
             ];
         }
 
@@ -119,40 +158,103 @@ Route::middleware('auth')->group(function () {
             'totalKolom',
             'totalBatch',
             'dataTerbaru',
-            'ringkasan'
+            'ringkasanPerFile'
         ));
 
     })->name('dashboard');
 
 
-    // HALAMAN DETAIL KATEGORI
+    // DETAIL FILE DAN DETAIL KATEGORI
     Route::get('/dashboard/detail-kategori', function () {
 
         $userId = auth()->id();
 
+        $batchId = request('batch_id');
         $namaKolom = request('kolom');
 
         $batch = ImportBatch::where('user_id', $userId)
-            ->where('status', 'aktif')
-            ->latest()
-            ->first();
-
-        abort_if(!$batch, 404);
+            ->findOrFail($batchId);
 
         $kolom = $batch->kolom_json ?? [];
 
-        abort_unless(
-            is_array($kolom) &&
-            in_array($namaKolom, $kolom, true),
-            404
-        );
+        abort_unless(is_array($kolom), 404);
 
         $dataSemua = Kehadiran::where('user_id', $userId)
             ->where('import_batch_id', $batch->id)
             ->orderBy('nomor')
             ->get();
 
-        // KELOMPOKKAN NILAI KATEGORI
+        // BELUM MEMILIH KOLOM:
+        // TAMPILKAN RINGKASAN SETIAP KOLOM
+        if (!$namaKolom) {
+
+            $ringkasan = [];
+
+            foreach ($kolom as $nama) {
+
+                $namaBersih = mb_strtolower(trim($nama));
+
+                if (preg_match(
+                    '/^(no|no\.|nomor|no urut|nomor urut|nomor data)$/u',
+                    $namaBersih
+                )) {
+                    continue;
+                }
+
+                $jumlahTerisi = 0;
+                $kelompok = [];
+
+                foreach ($dataSemua as $baris) {
+
+                    $dataExcel = $baris->data_json;
+
+                    if (!is_array($dataExcel)) {
+                        continue;
+                    }
+
+                    $nilai = $dataExcel[$nama] ?? null;
+
+                    if (is_array($nilai) || is_object($nilai)) {
+                        $nilai = json_encode(
+                            $nilai,
+                            JSON_UNESCAPED_UNICODE
+                        );
+                    }
+
+                    $nilai = trim((string) ($nilai ?? ''));
+
+                    if ($nilai === '') {
+                        continue;
+                    }
+
+                    $jumlahTerisi++;
+
+                    $kelompok[$nilai] = ($kelompok[$nilai] ?? 0) + 1;
+                }
+
+                arsort($kelompok);
+
+                $ringkasan[] = [
+                    'kolom' => $nama,
+                    'total_data' => $jumlahTerisi,
+                    'total_kategori' => count($kelompok),
+                ];
+            }
+
+            return view('detail-kategori', [
+                'batch' => $batch,
+                'ringkasan' => $ringkasan,
+                'namaKolom' => null,
+                'kategori' => [],
+                'totalData' => 0,
+                'totalKategori' => 0,
+            ]);
+        }
+
+        // SUDAH MEMILIH KOLOM:
+        // TAMPILKAN RINCIAN NILAI KATEGORI
+        abort_unless(in_array($namaKolom, $kolom, true), 404);
+
         $kategori = [];
 
         foreach ($dataSemua as $baris) {
@@ -197,20 +299,17 @@ Route::middleware('auth')->group(function () {
     })->name('dashboard.kategori');
 
 
-    // HALAMAN DATA PEGAWAI BERDASARKAN KATEGORI
+    // DATA BERDASARKAN NILAI KATEGORI
     Route::get('/dashboard/data-kategori', function () {
 
         $userId = auth()->id();
 
+        $batchId = request('batch_id');
         $namaKolom = request('kolom');
         $nilaiKategori = request('nilai');
 
         $batch = ImportBatch::where('user_id', $userId)
-            ->where('status', 'aktif')
-            ->latest()
-            ->first();
-
-        abort_if(!$batch, 404);
+            ->findOrFail($batchId);
 
         $kolom = $batch->kolom_json ?? [];
 
@@ -225,7 +324,6 @@ Route::middleware('auth')->group(function () {
             ->orderBy('nomor')
             ->get();
 
-        // FILTER DATA SESUAI KATEGORI
         $dataPegawai = $dataSemua
             ->filter(function ($baris) use (
                 $namaKolom,
@@ -278,12 +376,17 @@ Route::middleware('auth')->group(function () {
         ->name('riwayat.index');
 
 
+    // REKAP SEMUA DATA SEKOLAH
+    Route::get('/riwayat-import/rekap-semua', [ImportHistoryController::class, 'exportSemuaExcel'])
+        ->name('riwayat.rekap.semua');
+
+
     // DETAIL RIWAYAT IMPORT
     Route::get('/riwayat-import/{id}', [ImportHistoryController::class, 'show'])
         ->name('riwayat.show');
 
 
-    // REKAP EXCEL DARI RIWAYAT IMPORT
+    // REKAP EXCEL SATU RIWAYAT
     Route::get('/riwayat-import/{id}/rekap-excel', [ImportHistoryController::class, 'exportExcel'])
         ->name('riwayat.rekap.excel');
 
@@ -293,7 +396,7 @@ Route::middleware('auth')->group(function () {
         ->name('riwayat.print');
 
 
-    // PROSES CETAK DATA BERDASARKAN KOLOM TERPILIH
+    // PROSES CETAK DATA
     Route::get('/riwayat-import/{id}/cetak/data', [ImportHistoryController::class, 'printData'])
         ->name('riwayat.print.data');
 

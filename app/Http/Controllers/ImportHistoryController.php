@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ImportBatch;
 use App\Exports\RekapExcelExport;
+use App\Exports\SemuaDataSekolahExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -11,14 +12,38 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ImportHistoryController extends Controller
 {
-    // MENAMPILKAN RIWAYAT IMPORT
-    public function index()
+    // MENAMPILKAN RIWAYAT IMPORT DAN PENCARIAN
+    public function index(Request $request)
     {
-        $riwayats = ImportBatch::where('user_id', Auth::id())
-            ->latest()
-            ->paginate(10);
+        $query = ImportBatch::where('user_id', Auth::id());
 
-        return view('riwayat.index', compact('riwayats'));
+        // PENCARIAN BERDASARKAN NAMA FILE
+        if ($request->filled('search')) {
+
+            $search = trim($request->search);
+
+            $query->where(
+                'nama_file',
+                'LIKE',
+                '%' . $search . '%'
+            );
+        }
+
+        $riwayats = $query
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        // TOTAL SELURUH FILE IMPORT
+        $totalFile = ImportBatch::where(
+            'user_id',
+            Auth::id()
+        )->count();
+
+        return view('riwayat.index', compact(
+            'riwayats',
+            'totalFile'
+        ));
     }
 
     // MENAMPILKAN DETAIL RIWAYAT
@@ -44,7 +69,7 @@ class ImportHistoryController extends Controller
         ));
     }
 
-    // MENGUNDUH REKAP EXCEL DARI RIWAYAT YANG DIPILIH
+    // MENGUNDUH REKAP EXCEL DARI SATU FILE
     public function exportExcel($id)
     {
         $batch = ImportBatch::where('user_id', Auth::id())
@@ -79,6 +104,36 @@ class ImportHistoryController extends Controller
         );
     }
 
+    // MENGUNDUH REKAP SELURUH DATA SEKOLAH
+    public function exportSemuaExcel()
+    {
+        $batches = ImportBatch::where('user_id', Auth::id())
+            ->with('kehadirans')
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        // HANYA AMBIL FILE YANG MEMILIKI STRUKTUR DAN DATA VALID
+        $batches = $batches->filter(function ($batch) {
+
+            $kolom = $batch->kolom_json ?? [];
+
+            return is_array($kolom)
+                && !empty($kolom)
+                && $batch->kehadirans->isNotEmpty();
+        })->values();
+
+        if ($batches->isEmpty()) {
+            return redirect()
+                ->route('riwayat.index')
+                ->with('error', 'Belum ada data sekolah yang tersedia untuk direkap!');
+        }
+
+        return Excel::download(
+            new SemuaDataSekolahExport($batches),
+            'Rekap_Semua_Data_Sekolah.xlsx'
+        );
+    }
+
     // MENAMPILKAN PILIHAN KOLOM CETAK
     public function print($id)
     {
@@ -97,7 +152,7 @@ class ImportHistoryController extends Controller
         ));
     }
 
-    // MENCETAK SELURUH DATA BERDASARKAN KOLOM PILIHAN
+    // MENCETAK DATA BERDASARKAN KOLOM PILIHAN
     public function printData(Request $request, $id)
     {
         $batch = ImportBatch::where('user_id', Auth::id())

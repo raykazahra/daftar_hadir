@@ -4,12 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Dashboard - Data Excel</title>
 
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}">
 
     <style>
-        /* HEADER DASHBOARD */
+        /* HEADER */
         .topbar {
             display: flex;
             align-items: center;
@@ -17,10 +18,10 @@
             gap: 18px;
             padding: 15px 20px;
             margin-bottom: 25px;
-            background: #ffffff;
+            background: #fff;
             border: 1px solid #e3ebe5;
             border-radius: 14px;
-            box-shadow: 0 3px 12px rgba(30, 65, 43, .04);
+            box-shadow: 0 3px 12px rgba(30,65,43,.04);
         }
 
         .topbar h2 {
@@ -73,18 +74,13 @@
             font-size: 11px;
         }
 
-        /* KOTAK STATISTIK */
+        /* STATISTIK */
         .stat-card:nth-child(1) {
             background: #edf7ef;
             border-color: #d8eadb;
         }
 
         .stat-card:nth-child(2) {
-            background: #edf5f8;
-            border-color: #d8e8ed;
-        }
-
-        .stat-card:nth-child(3) {
             background: #f2f3e9;
             border-color: #e5e8d5;
         }
@@ -97,56 +93,266 @@
             color: #20583b;
         }
 
-        /* KOTAK RINGKASAN KATEGORI */
-        .summary-card {
-            background: #f0f7f1;
-            border: 1px solid #dceade;
-            border-radius: 13px;
-            transition: .2s ease;
-        }
-
-        .summary-card:nth-child(4n + 2) {
-            background: #edf5f7;
-            border-color: #d9e8eb;
-        }
-
-        .summary-card:nth-child(4n + 3) {
-            background: #f3f5e9;
-            border-color: #e5e8d5;
-        }
-
-        .summary-card:nth-child(4n + 4) {
-            background: #eef2f8;
-            border-color: #dce4ef;
-        }
-
-        .summary-card:hover {
-            transform: translateY(-3px);
-            filter: brightness(.98);
-            box-shadow: 0 8px 20px rgba(30, 65, 43, .09);
-        }
-
-        .summary-card-content h3 {
-            color: #214d36;
-        }
-
-        .summary-card-content p {
-            color: #28764a;
-        }
-
-        .summary-card-link {
-            border-top-color: rgba(50, 100, 65, .13);
-            color: #216b43;
-        }
-
-        /* FILE AKTIF */
         .dashboard-heading p {
             max-width: 100%;
             overflow-wrap: anywhere;
             line-height: 1.6;
         }
 
+        /* RINGKASAN FILE */
+        .file-summary-section {
+            margin-top: 30px;
+        }
+
+        .file-summary-heading {
+            margin-bottom: 18px;
+        }
+
+        .file-summary-heading h2 {
+            margin: 0 0 6px;
+            color: #214d36;
+            font-size: 20px;
+        }
+
+        .file-summary-heading p {
+            margin: 0;
+            color: #849087;
+            font-size: 13px;
+        }
+
+        /* PENCARIAN FILE */
+        .file-search-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #e3ebe5;
+            border-radius: 12px;
+        }
+
+        .file-search-input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 14px;
+            border: 1px solid #dce7df;
+            border-radius: 8px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .file-search-input:focus {
+            border-color: #28764a;
+            box-shadow: 0 0 0 3px rgba(40,118,74,.08);
+        }
+
+        .file-search-button,
+        .file-reset-button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .file-search-button {
+            background: #28764a;
+            color: white;
+        }
+
+        .file-search-button:hover {
+            background: #205e3c;
+        }
+
+        .file-reset-button {
+            background: #edf2ee;
+            color: #52665a;
+        }
+
+        .file-reset-button:hover {
+            background: #e1e9e2;
+        }
+
+        .file-search-result {
+            margin-bottom: 15px;
+            color: #78877d;
+            font-size: 12px;
+        }
+
+        .file-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .file-summary-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+            padding: 20px;
+            background: #f0f7f1;
+            border: 1px solid #dceade;
+            border-radius: 13px;
+            text-decoration: none;
+            transition: .2s ease;
+        }
+
+        .file-summary-card:nth-child(4n + 2) {
+            background: #edf5f7;
+            border-color: #d9e8eb;
+        }
+
+        .file-summary-card:nth-child(4n + 3) {
+            background: #f3f5e9;
+            border-color: #e5e8d5;
+        }
+
+        .file-summary-card:nth-child(4n + 4) {
+            background: #eef2f8;
+            border-color: #dce4ef;
+        }
+
+        .file-summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(30,65,43,.09);
+        }
+
+        .file-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .file-card-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: rgba(255,255,255,.7);
+            color: #28764a;
+            font-size: 21px;
+        }
+
+        .file-card-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.75);
+            color: #28764a;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .file-card-status .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #2c9a59;
+        }
+
+        .file-card-status.history {
+            color: #778078;
+        }
+
+        .file-card-status.history .dot {
+            background: #9aa39c;
+        }
+
+        .file-card-name {
+            margin: 0 0 8px;
+            color: #214d36;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .file-card-description {
+            margin: 0;
+            color: #77857b;
+            font-size: 12px;
+        }
+
+        .file-card-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 18px;
+        }
+
+        .file-card-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .file-card-stat strong {
+            color: #20583b;
+            font-size: 19px;
+        }
+
+        .file-card-stat span {
+            color: #849087;
+            font-size: 11px;
+        }
+
+        .file-card-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 13px;
+            border-top: 1px solid rgba(50,100,65,.13);
+            color: #216b43;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .file-card-link span:last-child {
+            font-size: 18px;
+        }
+
+        .empty-files {
+            grid-column: 1 / -1;
+            padding: 35px 20px;
+            text-align: center;
+            background: #f7faf7;
+            border: 1px dashed #cbdccf;
+            border-radius: 13px;
+        }
+
+        .empty-files strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #214d36;
+        }
+
+        .empty-files p {
+            margin: 0;
+            color: #879188;
+            font-size: 13px;
+        }
+
         /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .file-summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media (max-width: 700px) {
             .topbar {
                 align-items: flex-start;
@@ -157,6 +363,22 @@
             .topbar-profile {
                 width: 100%;
                 box-sizing: border-box;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .file-search-form {
+                flex-wrap: wrap;
+            }
+
+            .file-search-input {
+                flex-basis: 100%;
+            }
+
+            .file-search-button,
+            .file-reset-button {
+                flex: 1;
+                text-align: center;
             }
         }
     </style>
@@ -202,6 +424,7 @@
         <div class="sidebar-bottom">
 
             <div class="sidebar-user">
+
                 <div class="user-avatar">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
@@ -210,6 +433,7 @@
                     <strong>{{ auth()->user()->name }}</strong>
                     <span>Administrator</span>
                 </div>
+
             </div>
 
             <form action="{{ route('logout') }}" method="POST">
@@ -251,12 +475,15 @@
 
         {{-- WELCOME --}}
         <section class="welcome-section">
+
             <div>
                 <h1>Selamat Datang!</h1>
+
                 <p>
                     Kelola dan pantau data Excel melalui dashboard ini.
                 </p>
             </div>
+
         </section>
 
         {{-- RINGKASAN DATA --}}
@@ -288,13 +515,6 @@
 
             <div class="stat-card">
                 <div class="stat-info">
-                    <p>Total Kolom</p>
-                    <h3>{{ number_format($totalKolom) }}</h3>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-info">
                     <p>Total Import</p>
                     <h3>{{ number_format($totalBatch) }}</h3>
                 </div>
@@ -302,64 +522,159 @@
 
         </section>
 
-        {{-- RINGKASAN KATEGORI --}}
-        <section class="summary-section">
+        {{-- RINGKASAN FILE EXCEL --}}
+        <section class="file-summary-section">
 
-            <div class="section-heading">
-                <div>
-                    <h2>Ringkasan Kategori</h2>
-                    <p>
-                        Pilih salah satu kolom untuk melihat rincian datanya.
-                    </p>
-                </div>
+            <div class="file-summary-heading">
+
+                <h2>Ringkasan File Excel</h2>
+
+                <p>
+                    Pilih file Excel untuk melihat ringkasan kategori
+                    dan seluruh data di dalamnya.
+                </p>
+
             </div>
 
-            <div class="summary-grid">
+            {{-- PROSES PENCARIAN --}}
+            @php
+                $kataKunciFile = trim(request('cari_file', ''));
 
-                @php
-                    $ringkasanTampil = collect($ringkasan)->filter(function ($item) {
-                        $namaKolom = mb_strtolower(trim($item['kolom']));
+                $daftarFile = collect($ringkasanPerFile);
 
-                        return !preg_match(
-                            '/^(no|no\.|nomor|no urut|nomor urut|nomor data)$/u',
-                            $namaKolom
+                if ($kataKunciFile !== '') {
+                    $daftarFile = $daftarFile->filter(function ($item) use ($kataKunciFile) {
+                        return str_contains(
+                            strtolower($item['batch']->nama_file),
+                            strtolower($kataKunciFile)
                         );
                     });
-                @endphp
+                }
+            @endphp
 
-                @forelse($ringkasanTampil as $item)
+            {{-- FORM PENCARIAN --}}
+            <form action="{{ route('dashboard') }}" method="GET" class="file-search-form">
 
-                    <a href="{{ route('dashboard.kategori', ['kolom' => $item['kolom']]) }}"
-                       class="summary-card">
+                <input
+                    type="text"
+                    name="cari_file"
+                    class="file-search-input"
+                    placeholder="Cari nama file Excel..."
+                    value="{{ $kataKunciFile }}"
+                >
 
-                        <div class="summary-card-content">
+                <button type="submit" class="file-search-button">
+                    Cari
+                </button>
 
-                            <h3>{{ $item['kolom'] }}</h3>
+                <a href="{{ route('dashboard') }}" class="file-reset-button">
+                    Reset
+                </a>
 
-                            <p>
-                                {{ number_format($item['total_data']) }}
-                                data terisi
+            </form>
+
+            @if($kataKunciFile !== '')
+                <p class="file-search-result">
+                    Menampilkan {{ $daftarFile->count() }} file untuk pencarian
+                    "{{ $kataKunciFile }}".
+                </p>
+            @endif
+
+            {{-- KARTU FILE --}}
+            <div class="file-summary-grid">
+
+                @forelse($daftarFile as $item)
+
+                    <a
+                        href="{{ route('dashboard.kategori', [
+                            'batch_id' => $item['batch']->id
+                        ]) }}"
+                        class="file-summary-card"
+                    >
+
+                        <div>
+
+                            <div class="file-card-top">
+
+                                <div class="file-card-icon">
+                                    ▤
+                                </div>
+
+                                @if($item['batch']->status === 'aktif')
+
+                                    <span class="file-card-status">
+                                        <span class="dot"></span>
+                                        File Aktif
+                                    </span>
+
+                                @else
+
+                                    <span class="file-card-status history">
+                                        <span class="dot"></span>
+                                        Riwayat
+                                    </span>
+
+                                @endif
+
+                            </div>
+
+                            <h3 class="file-card-name">
+                                {{ $item['batch']->nama_file }}
+                            </h3>
+
+                            <p class="file-card-description">
+                                Diimpor pada
+                                {{ $item['batch']->created_at->format('d-m-Y H:i') }}
                             </p>
 
-                            <span>
-                                {{ number_format($item['total_kategori']) }}
-                                kategori berbeda
-                            </span>
+                            <div class="file-card-stats">
+
+                                <div class="file-card-stat">
+                                    <strong>
+                                        {{ number_format($item['total_data']) }}
+                                    </strong>
+                                    <span>Total Data</span>
+                                </div>
+
+                                <div class="file-card-stat">
+                                    <strong>
+                                        {{ number_format($item['total_kolom']) }}
+                                    </strong>
+                                    <span>Total Kolom</span>
+                                </div>
+
+                                <div class="file-card-stat">
+                                    <strong>
+                                        {{ number_format(count($item['ringkasan'])) }}
+                                    </strong>
+                                    <span>Kategori</span>
+                                </div>
+
+                            </div>
 
                         </div>
 
-                        <div class="summary-card-link">
-                            Lihat Detail →
+                        <div class="file-card-link">
+                            <span>Lihat Detail File</span>
+                            <span>→</span>
                         </div>
 
                     </a>
 
                 @empty
 
-                    <div class="empty-summary">
+                    <div class="empty-files">
+
+                        <strong>
+                            {{ $kataKunciFile !== '' ? 'File Tidak Ditemukan' : 'Belum Ada File Excel' }}
+                        </strong>
+
                         <p>
-                            Belum ada ringkasan data yang bisa ditampilkan.
+                            {{ $kataKunciFile !== ''
+                                ? 'Coba periksa kembali nama file yang kamu cari.'
+                                : 'File Excel yang kamu impor akan muncul di bagian ini.' }}
                         </p>
+
                     </div>
 
                 @endforelse
@@ -369,12 +684,13 @@
         </section>
 
         {{-- DATA TERBARU --}}
-        <section class="data-section">
+        <section class="data-section" style="margin-top: 35px;">
 
             <div class="section-heading">
 
                 <div>
                     <h2>Data Terbaru</h2>
+
                     <p>
                         Beberapa data terakhir dari file Excel aktif.
                     </p>
@@ -408,6 +724,7 @@
                             @foreach($dataTerbaru as $data)
 
                                 <tr>
+
                                     <td>{{ $data->nomor }}</td>
 
                                     @foreach($kolom as $namaKolom)

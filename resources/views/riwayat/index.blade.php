@@ -11,10 +11,6 @@
     <link rel="stylesheet" href="{{ asset('css/riwayat.css') }}?v={{ filemtime(public_path('css/riwayat.css')) }}">
 
     <style>
-        /* =====================================
-           HEADER JUDUL DAN PROFIL
-        ===================================== */
-
         .main-content > .topbar {
             display: flex !important;
             justify-content: space-between !important;
@@ -79,9 +75,122 @@
             font-size: 12px;
         }
 
-        /* =====================================
-           RESPONSIVE HEADER
-        ===================================== */
+        /* TOOLBAR RIWAYAT */
+
+        .history-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 22px 0;
+        }
+
+        .history-search {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            min-width: 240px;
+            max-width: 480px;
+            gap: 9px;
+        }
+
+        .history-search input {
+            width: 100%;
+            min-width: 0;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid #dce7df;
+            border-radius: 9px;
+            outline: none;
+            background: #fff;
+            color: #26352c;
+            font-size: 14px;
+        }
+
+        .history-search input:focus {
+            border-color: #28764b;
+            box-shadow: 0 0 0 3px rgba(40,118,75,.10);
+        }
+
+        .search-button {
+            height: 44px;
+            padding: 0 19px;
+            border: none;
+            border-radius: 9px;
+            background: #28764b;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .search-button:hover {
+            background: #174d35;
+        }
+
+        .search-reset {
+            color: #718078;
+            font-size: 13px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .search-reset:hover {
+            color: #174d35;
+        }
+
+        .history-export-all {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 0 18px;
+            border-radius: 9px;
+            background: #174d35;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .history-export-all:hover {
+            background: #236644;
+            transform: translateY(-1px);
+        }
+
+        .history-total {
+            margin: 0 0 15px;
+            color: #78857c;
+            font-size: 13px;
+        }
+
+        .history-total strong {
+            color: #174d35;
+        }
+
+        .history-empty {
+            padding: 35px 15px !important;
+            text-align: center;
+        }
+
+        .empty-history {
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .empty-history strong {
+            color: #26352c;
+        }
+
+        .empty-history p {
+            margin: 0;
+            color: #879188;
+            font-size: 13px;
+        }
 
         @media (max-width: 768px) {
             .main-content > .topbar {
@@ -94,6 +203,20 @@
                 width: 100%;
                 padding-top: 14px !important;
                 border-top: 1px solid #edf1ed !important;
+            }
+
+            .history-tools {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .history-search {
+                max-width: none;
+                width: 100%;
+            }
+
+            .history-export-all {
+                width: 100%;
             }
         }
     </style>
@@ -166,7 +289,7 @@
     {{-- KONTEN UTAMA --}}
     <main class="main-content">
 
-        {{-- HEADER DALAM SATU KOTAK --}}
+        {{-- HEADER --}}
         <header class="topbar">
 
             <div class="topbar-heading">
@@ -218,6 +341,55 @@
                     {{ session('error') }}
                 </div>
             @endif
+
+            {{-- PENCARIAN DAN REKAP SEMUA --}}
+            <div class="history-tools">
+
+                <form action="{{ route('riwayat.index') }}"
+                      method="GET"
+                      class="history-search">
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Cari nama file Excel..."
+                        value="{{ request('search') }}"
+                    >
+
+                    <button type="submit" class="search-button">
+                        Cari
+                    </button>
+
+                    @if (request('search'))
+                        <a href="{{ route('riwayat.index') }}"
+                           class="search-reset">
+                            Reset
+                        </a>
+                    @endif
+
+                </form>
+
+                <a href="{{ route('riwayat.rekap.semua') }}"
+                   class="history-export-all">
+                    📊 Rekap Semua Data Sekolah
+                </a>
+
+            </div>
+
+            {{-- JUMLAH FILE --}}
+            <p class="history-total">
+                Menampilkan
+                <strong>{{ $riwayats->total() }}</strong>
+                file
+                @if (request('search'))
+                    untuk pencarian
+                    <strong>"{{ request('search') }}"</strong>
+                @else
+                    dari total
+                    <strong>{{ $totalFile ?? $riwayats->total() }}</strong>
+                    file import.
+                @endif
+            </p>
 
             {{-- TABEL RIWAYAT --}}
             <div class="history-table-wrapper">
@@ -335,11 +507,20 @@
                                     <div class="empty-history">
                                         <span class="empty-icon">▤</span>
 
-                                        <strong>Belum ada riwayat import</strong>
+                                        @if (request('search'))
+                                            <strong>File tidak ditemukan</strong>
 
-                                        <p>
-                                            File Excel yang kamu impor akan muncul di sini.
-                                        </p>
+                                            <p>
+                                                Tidak ada file Excel dengan nama
+                                                "{{ request('search') }}".
+                                            </p>
+                                        @else
+                                            <strong>Belum ada riwayat import</strong>
+
+                                            <p>
+                                                File Excel yang kamu impor akan muncul di sini.
+                                            </p>
+                                        @endif
                                     </div>
 
                                 </td>

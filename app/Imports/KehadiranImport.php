@@ -69,33 +69,16 @@ class KehadiranImport implements ToCollection
     {
         return collect($row)
             ->filter(function ($nilai) {
-                if (!$this->isi($nilai)) {
-                    return false;
-                }
-
-                return !is_numeric($this->bersihkan($nilai));
-            })
-            ->count();
-    }
-
-    private function jumlahAngka($row): int
-    {
-        return collect($row)
-            ->filter(function ($nilai) {
                 return $this->isi($nilai)
-                    && is_numeric($this->bersihkan($nilai));
+                    && !is_numeric($this->bersihkan($nilai));
             })
             ->count();
     }
 
-    /**
-     * Menghitung nilai kelayakan sebuah baris sebagai header.
-     */
-    private function skorHeader($row, $barisBerikutnya = null): float
+    private function skorHeader($row, $berikutnya = null): float
     {
         $jumlah = $this->jumlahIsi($row);
         $teks = $this->jumlahTeks($row);
-        $angka = $this->jumlahAngka($row);
 
         if ($jumlah < 2 || $teks < 2) {
             return -100;
@@ -109,13 +92,8 @@ class KehadiranImport implements ToCollection
 
         $skor = ($teks * 3)
             + ($unik * 2)
-            - ($angka * 5);
+            + (($unik / max($jumlah, 1)) * 5);
 
-        // Header biasanya mempunyai banyak nama kolom yang berbeda.
-        $skor += ($unik / max($jumlah, 1)) * 5;
-
-        // Baris data pertama sering diawali nomor 1, 2, dan seterusnya.
-        // Karena itu, baris yang diawali angka tidak diprioritaskan.
         $pertama = $this->bersihkan(
             $this->barisArray($row)[0] ?? null
         );
@@ -124,19 +102,14 @@ class KehadiranImport implements ToCollection
             $skor -= 20;
         }
 
-        // Jika baris setelahnya diawali nomor, kandidat ini lebih mungkin
-        // merupakan baris header daripada baris data.
-        if ($barisBerikutnya !== null) {
-            $berikutnya = $this->barisArray($barisBerikutnya);
+        if ($berikutnya !== null) {
+            $barisBerikutnya = $this->barisArray($berikutnya);
 
-            $nilaiPertamaBerikutnya = $this->bersihkan(
-                $berikutnya[0] ?? null
+            $nilaiPertama = $this->bersihkan(
+                $barisBerikutnya[0] ?? null
             );
 
-            if (
-                $nilaiPertamaBerikutnya !== ''
-                && is_numeric($nilaiPertamaBerikutnya)
-            ) {
+            if ($nilaiPertama !== '' && is_numeric($nilaiPertama)) {
                 $skor += 12;
             }
         }
@@ -144,16 +117,12 @@ class KehadiranImport implements ToCollection
         return $skor;
     }
 
-    /**
-     * Mendeteksi baris subheader.
-     * Baris data pertama tidak digunakan sebagai bagian header.
-     */
     private function deteksiHeader(Collection $rows): int
     {
+        $daftarBaris = $rows->values();
+
         $terbaik = -INF;
         $indexTerbaik = -1;
-
-        $daftarBaris = $rows->values();
 
         $batas = min($daftarBaris->count() - 1, 39);
 
@@ -183,10 +152,7 @@ class KehadiranImport implements ToCollection
         return $indexTerbaik;
     }
 
-    /**
-     * Memeriksa apakah baris sebelumnya merupakan header kelompok.
-     */
-    private function adalahHeaderKelompok($row, $jumlahSubheader): bool
+    private function adalahHeaderKelompok($row, int $jumlahSubheader): bool
     {
         $jumlah = $this->jumlahIsi($row);
         $teks = $this->jumlahTeks($row);
@@ -195,7 +161,6 @@ class KehadiranImport implements ToCollection
             return false;
         }
 
-        // Baris kelompok biasanya lebih sedikit isinya daripada subheader.
         if ($jumlah > ceil($jumlahSubheader * 0.7)) {
             return false;
         }
@@ -204,7 +169,6 @@ class KehadiranImport implements ToCollection
             ->filter(fn ($nilai) => $this->isi($nilai))
             ->map(fn ($nilai) => mb_strtolower($this->bersihkan($nilai)));
 
-        // Hindari baris informasi file seperti tanggal unduh/pengunduh.
         foreach ($isiBaris as $nilai) {
             if (
                 str_contains($nilai, 'tanggal unduh')
@@ -219,9 +183,6 @@ class KehadiranImport implements ToCollection
         return true;
     }
 
-    /**
-     * Membuat nama kolom dari header biasa atau header bertingkat.
-     */
     private function buatHeader(
         Collection $rows,
         int $barisHeader
@@ -234,7 +195,6 @@ class KehadiranImport implements ToCollection
 
         $jumlahKolom = count($subheader);
 
-        // Cari satu baris kelompok tepat di atas subheader.
         $kelompok = [];
 
         if ($barisHeader > 0) {
@@ -252,7 +212,6 @@ class KehadiranImport implements ToCollection
             }
         }
 
-        // Isi sel kosong pada header kelompok akibat merge cells Excel.
         $namaKelompok = '';
         $headers = [];
         $terpakai = [];
@@ -286,7 +245,6 @@ class KehadiranImport implements ToCollection
                 $nama = 'Kolom ' . ($kolom + 1);
             }
 
-            // Pastikan nama kolom tidak ada yang sama.
             $asli = $nama;
             $nomorDuplikat = 2;
 
@@ -301,8 +259,6 @@ class KehadiranImport implements ToCollection
 
         return [
             'headers' => $headers,
-
-            // Data dimulai tepat setelah baris subheader.
             'barisData' => $barisHeader + 1,
         ];
     }
@@ -317,19 +273,16 @@ class KehadiranImport implements ToCollection
 
         $rows = $rows->values();
 
-        // 1. Cari baris subheader.
+        // 1. Mendeteksi baris subheader.
         $barisHeader = $this->deteksiHeader($rows);
 
-        // 2. Buat nama kolom, termasuk kelompok jika tersedia.
-        $hasil = $this->buatHeader(
-            $rows,
-            $barisHeader
-        );
+        // 2. Membuat nama kolom.
+        $hasil = $this->buatHeader($rows, $barisHeader);
 
         $headers = $hasil['headers'];
         $barisData = $hasil['barisData'];
 
-        // 3. Ambil data mulai setelah header.
+        // 3. Membaca data setelah seluruh baris header.
         $semuaData = [];
 
         foreach ($rows->slice($barisData) as $row) {
@@ -354,7 +307,7 @@ class KehadiranImport implements ToCollection
             );
         }
 
-        // 4. Hilangkan kolom yang benar-benar kosong di semua baris.
+        // 4. Menghapus kolom yang seluruh isinya kosong.
         $kolomAktif = [];
 
         foreach ($headers as $header) {
@@ -372,13 +325,13 @@ class KehadiranImport implements ToCollection
             );
         }
 
-        // 5. Simpan daftar kolom dan jumlah data.
+        // 5. Menyimpan struktur kolom.
         $this->batch->update([
             'kolom_json' => $kolomAktif,
             'jumlah_data' => count($semuaData),
         ]);
 
-        // 6. Simpan setiap baris tanpa menggabungkan data ke header.
+        // 6. Menyimpan isi setiap baris.
         foreach ($semuaData as $dataAsli) {
             $data = [];
 

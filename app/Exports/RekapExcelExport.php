@@ -8,7 +8,6 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -25,13 +24,19 @@ class RekapExcelExport implements
 
     protected array $kolom = [];
 
-    public function __construct(ImportBatch $batch)
-    {
+    protected string $namaSheet;
+
+    public function __construct(
+        ImportBatch $batch,
+        string $namaSheet = 'Data Excel'
+    ) {
         $this->batch = $batch;
 
         $kolom = $batch->kolom_json ?? [];
 
         $this->kolom = is_array($kolom) ? $kolom : [];
+
+        $this->namaSheet = $namaSheet;
     }
 
     private function ubahNilai($nilai)
@@ -41,7 +46,10 @@ class RekapExcelExport implements
         }
 
         if (is_array($nilai) || is_object($nilai)) {
-            return json_encode($nilai, JSON_UNESCAPED_UNICODE);
+            return json_encode(
+                $nilai,
+                JSON_UNESCAPED_UNICODE
+            );
         }
 
         return $nilai;
@@ -85,7 +93,7 @@ class RekapExcelExport implements
 
     public function title(): string
     {
-        return 'Data Excel';
+        return $this->namaSheet;
     }
 
     public function styles(Worksheet $sheet): ?array
@@ -163,7 +171,7 @@ class RekapExcelExport implements
                 ],
             ]);
 
-            // Warna baris selang-seling
+            // WARNA BARIS SELANG-SELING
             for ($baris = 2; $baris <= $jumlahBaris; $baris++) {
 
                 if ($baris % 2 === 0) {
@@ -191,7 +199,7 @@ class RekapExcelExport implements
         // KUNCI HEADER
         $sheet->freezePane('A2');
 
-        // POSISI KERTAS DAN CETAK
+        // PENGATURAN CETAK
         $sheet->getPageSetup()
             ->setOrientation(
                 \PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE
@@ -202,11 +210,9 @@ class RekapExcelExport implements
                 \PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::PAPERSIZE_A4
             );
 
-        $sheet->getPageSetup()
-            ->setFitToWidth(1);
+        $sheet->getPageSetup()->setFitToWidth(1);
 
-        $sheet->getPageSetup()
-            ->setFitToHeight(0);
+        $sheet->getPageSetup()->setFitToHeight(0);
 
         $sheet->getPageSetup()
             ->setRowsToRepeatAtTopByStartAndEnd(1, 1);
