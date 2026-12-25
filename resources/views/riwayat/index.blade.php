@@ -1,4 +1,4 @@
-
+```blade
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,7 +7,7 @@
 
     <title>Riwayat Import - Data Excel</title>
 
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/riwayat.css') }}?v={{ filemtime(public_path('css/riwayat.css')) }}">
 
     <style>
@@ -139,6 +139,14 @@
             color: #174d35;
         }
 
+        /* TOMBOL REKAP SEMUA DATA */
+
+        .history-export-form {
+            margin: 0;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
         .history-export-all {
             display: inline-flex;
             align-items: center;
@@ -146,18 +154,24 @@
             gap: 8px;
             min-height: 44px;
             padding: 0 18px;
+            border: none;
             border-radius: 9px;
             background: #174d35;
             color: #fff;
             font-size: 13px;
             font-weight: 600;
             text-decoration: none;
+            cursor: pointer;
             transition: .2s;
         }
 
         .history-export-all:hover {
             background: #236644;
             transform: translateY(-1px);
+        }
+
+        .history-export-all:active {
+            transform: scale(.98);
         }
 
         .history-total {
@@ -212,6 +226,10 @@
 
             .history-search {
                 max-width: none;
+                width: 100%;
+            }
+
+            .history-export-form {
                 width: 100%;
             }
 
@@ -369,10 +387,16 @@
 
                 </form>
 
-                <a href="{{ route('riwayat.rekap.semua') }}"
-                   class="history-export-all">
-                    📊 Rekap Semua Data Sekolah
-                </a>
+                {{-- TOMBOL DOWNLOAD REKAP SEMUA DATA --}}
+                <form action="{{ route('riwayat.rekap.semua') }}"
+                      method="GET"
+                      class="history-export-form">
+
+                    <button type="submit" class="history-export-all">
+                        📊 Rekap Semua Data Sekolah
+                    </button>
+
+                </form>
 
             </div>
 
@@ -381,6 +405,7 @@
                 Menampilkan
                 <strong>{{ $riwayats->total() }}</strong>
                 file
+
                 @if (request('search'))
                     untuk pencarian
                     <strong>"{{ request('search') }}"</strong>
@@ -556,3 +581,4 @@
 
 </body>
 </html>
+```
